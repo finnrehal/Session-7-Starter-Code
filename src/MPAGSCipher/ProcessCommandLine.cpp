@@ -1,5 +1,7 @@
 #include "ProcessCommandLine.hpp"
 
+#include <fstream>
+
 #include <iostream>
 #include <string>
 #include <vector>

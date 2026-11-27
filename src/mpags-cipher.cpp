@@ -1,6 +1,8 @@
 #include "ProcessCommandLine.hpp"
 #include "TransformChar.hpp"
 
+#include <fstream>
+
 #include <cctype>
 #include <iostream>
 #include <string>
@@ -58,27 +60,43 @@ int main(int argc, char* argv[])
     char inputChar{'x'};
     std::string inputText;
 
-    // Read in user input from stdin/file
-    // Warn that input file option not yet implemented
-    if (!inputFile.empty()) {
-        std::cerr << "[warning] input from file ('" << inputFile
-                  << "') not implemented yet, using stdin\n";
+    if (!inputFile.empty()){
+        std::ifstream inputStream{inputFile};
+        if (!inputStream.good()){
+            std::cerr << "[error] failed to create istream on file '" << inputFile << "'" << std::endl;
+            return 1;
+        }
+
+        while (inputStream >> inputChar){
+            inputText += transformChar(inputChar);
+        } 
+    } else {
+        while (std::cin >> inputChar){
+            inputText += transformChar(inputChar);
+        }
     }
 
-    // loop over each character from user input
-    while (std::cin >> inputChar) {
-        inputText += transformChar(inputChar);
+
+    if (!outputFile.empty()){
+    
+        std::ofstream outputStream{outputFile};
+        if (!outputStream.good()){
+            std::cerr << "[error] failed to create ostream on file '" << outputFile << "'" << std::endl;
+            return 1;
+        }
+
+        outputStream << inputText << std::endl;
+    } else { 
+        std::cout << inputText << std::endl;
     }
+
+
+
+
 
     // Print out the transliterated text
 
     // Warn that output file option not yet implemented
-    if (!outputFile.empty()) {
-        std::cerr << "[warning] output to file ('" << outputFile
-                  << "') not implemented yet, using stdout\n";
-    }
-
-    std::cout << inputText << std::endl;
 
     // No requirement to return from main, but we do so for clarity
     // and for consistency with other functions
